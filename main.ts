@@ -8,20 +8,25 @@ import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 const ENTRY =
   "Our new pizza is topped with a single cold french fry, served with a straight face and a $4 upcharge.";
 
-function main(): void {
-  // Gate self-check before writing. The gate counts characters, so count
-  // Unicode code points (not UTF-16 code units) to match the scorer's
-  // UTF-8 text reading.
-  const charCount = [...ENTRY].length;
+function checkGate(text: string): number {
+  // The gate counts characters, so count Unicode code points
+  // (not UTF-16 code units) to match the scorer's UTF-8 text reading.
+  const charCount = [...text].length;
   if (charCount < 1 || charCount > 199) {
     throw new Error(`gate fail: entry is ${charCount} chars, must be 1-199`);
   }
-  if (ENTRY.trim().length === 0) {
+  if (text.trim().length === 0) {
     throw new Error("gate fail: entry is only whitespace");
   }
-  if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+  if (text.includes("\n") || text.includes("\r")) {
     throw new Error("gate fail: entry must be a single line");
   }
+  return charCount;
+}
+
+function main(): void {
+  // Gate self-check before writing.
+  const charCount = checkGate(ENTRY);
 
   mkdirSync("/output", { recursive: true });
   writeFileSync("/output/entry.txt", ENTRY, "utf8");
